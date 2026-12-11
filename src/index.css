@@ -2212,15 +2212,27 @@ a.welcome-import-card {
   font-size: var(--fs-3);
   color: var(--text-muted);
 }
-.ri-doi {
+.ri-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  margin-top: 0.15rem;
+}
+.ri-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 24px;
   font-size: var(--fs-3);
   color: var(--primary-light);
   text-decoration: none;
-  margin-top: 0.15rem;
-  display: inline-block;
+  overflow-wrap: anywhere;
 }
-.ri-doi:hover {
+.ri-link:hover {
   text-decoration: underline;
+}
+.ri-link svg {
+  flex-shrink: 0;
 }
 .ri-actions {
   display: flex;
