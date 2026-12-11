@@ -66,6 +66,17 @@ const hostOf = (url: string) => {
   }
 };
 
+// DOIs are case-insensitive; a resolver link may carry a query or fragment or be percent-encoded.
+const resolvedDoi = (url: string) => {
+  try {
+    const u = new URL(url);
+    if (!/^(dx\.|www\.)?doi\.org$/i.test(u.hostname)) return null;
+    return decodeURIComponent(u.pathname.slice(1)).toLowerCase();
+  } catch {
+    return null;
+  }
+};
+
 const CopyIcon = () => (
   <Copy size={13} />
 );
@@ -82,13 +93,11 @@ export const ReplicationItemCard = (props: ReplicationItemCardProps) => {
       .filter(Boolean)
       .join(" · ");
 
-  // Skip a url that is just the DOI again (doi.org/<doi>), case-insensitively as DOIs are.
   const reportUrl = () => {
     const url = props.item.url?.trim();
     if (!url) return null;
-    const doi = props.item.doi?.toLowerCase();
-    if (doi && url.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, "") === doi) return null;
-    return url;
+    const doi = props.item.doi?.trim().toLowerCase();
+    return doi && resolvedDoi(url) === doi ? null : url;
   };
 
   const outcomeClass = () => badges()[0]?.cls || "none";
