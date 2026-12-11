@@ -58,6 +58,14 @@ function parseOutcomeBadges(outcome: string): BadgeConfig[] {
   return [OUTCOME_PARTS[normalized] ?? { label: (outcome ?? "").trim(), cls: "other" }];
 }
 
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
+
 const CopyIcon = () => (
   <Copy size={13} />
 );
@@ -73,6 +81,15 @@ export const ReplicationItemCard = (props: ReplicationItemCardProps) => {
     [authorYearLine(props.item.authors, props.item.year), props.item.journal]
       .filter(Boolean)
       .join(" · ");
+
+  // Skip a url that is just the DOI again (doi.org/<doi>), case-insensitively as DOIs are.
+  const reportUrl = () => {
+    const url = props.item.url?.trim();
+    if (!url) return null;
+    const doi = props.item.doi?.toLowerCase();
+    if (doi && url.toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//, "") === doi) return null;
+    return url;
+  };
 
   const outcomeClass = () => badges()[0]?.cls || "none";
   /* The stored quote packs several extracts behind "||"; the first is the one
@@ -101,24 +118,32 @@ export const ReplicationItemCard = (props: ReplicationItemCardProps) => {
             </div>
           ) : null}
           {meta() ? <div class="ri-meta">{meta()}</div> : null}
-          {props.item.doi ? (
-            <a
-              class="ri-doi"
-              href={`https://doi.org/${props.item.doi}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {props.item.doi}
-            </a>
-          ) : props.item.url ? (
-            <a
-              class="ri-doi"
-              href={props.item.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {props.item.url}
-            </a>
+          {props.item.doi || reportUrl() ? (
+            <div class="ri-links">
+              {props.item.doi ? (
+                <a
+                  class="ri-link"
+                  href={`https://doi.org/${props.item.doi}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="View paper"
+                >
+                  <ExternalLinkIcon /> {props.item.doi}
+                </a>
+              ) : null}
+              {reportUrl() ? (
+                <a
+                  class="ri-link"
+                  href={reportUrl()!}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={reportUrl()!}
+                >
+                  <ExternalLinkIcon />{" "}
+                  {props.item.doi ? `Individual report · ${hostOf(reportUrl()!)}` : reportUrl()}
+                </a>
+              ) : null}
+            </div>
           ) : null}
         </div>
         <div class="ri-actions">
@@ -139,17 +164,6 @@ export const ReplicationItemCard = (props: ReplicationItemCardProps) => {
             >
               <CopyIcon /> BibTeX
             </button>
-          )}
-          {(props.item.doi || props.item.url) && (
-            <a
-              class="ri-action"
-              href={props.item.doi ? `https://doi.org/${props.item.doi}` : props.item.url!}
-              target="_blank"
-              rel="noreferrer"
-              title="View paper"
-            >
-              <ExternalLinkIcon /> View
-            </a>
           )}
         </div>
       </div>
